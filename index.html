@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy IrFun Day!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #F5F5F7;
+      --text-primary: #1E2028;
+      --text-muted: #6B7280;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #FFFFFF;
+      --surface-border: rgba(30, 32, 40, 0.10);
+      --pill-bg: rgba(255, 255, 255, 0.92);
+      --book-shadow-color: rgba(15, 23, 42, 0.18);
+      --radius-panel: 16px;
+      --accent: #2B2D42;
+      --title-font: 'Cormorant Garamond', Georgia, serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--text-primary); background: var(--bg-base); }
+    .bg-layer {
+      position: fixed; inset: -24px; z-index: 0;
+      background: linear-gradient(160deg, #FAFAFB 0%, #ECEEF2 100%); 
+      filter: blur(0px);
+      transform: scale(1.03);
+    }
+    .bg-overlay {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: rgba(20, 14, 12, 0);
+    }
+    .stage {
+      position: relative; z-index: 2; width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px 16px 84px;
+    }
+    .header {
+      text-align: center; margin-bottom: 14px; z-index: 5;
+      background: var(--pill-bg); backdrop-filter: blur(12px);
+      border: 1px solid var(--surface-border); border-radius: 999px;
+      padding: 8px 26px; box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+    .header h1 { font-family: var(--title-font); font-size: clamp(1.3rem, 2.5vw, 2.1rem); line-height: 1.15; }
+    .header p { font-size: 0.84rem; color: var(--text-muted); margin-top: 2px; }
+    .bg-stickers { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+    .book-wrap { position: relative; z-index: 4; display: flex; align-items: center; justify-content: center; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    .book-host { filter: drop-shadow(0 18px 0px var(--book-shadow-color)); }
+    .page-sheet { background: #FFFDF9; overflow: hidden; position: relative; user-select: none; }
+    .page-sheet img.page-img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+    .page-stickers-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 7; transition: opacity 0.16s ease; }
+    .page-stickers-overlay.flipping { opacity: 0; }
+    .back-restart-zone { position: absolute; z-index: 6; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 20px; }
+    .back-restart-pill { padding: 7px 14px; border-radius: 999px; background: var(--pill-bg); color: var(--text-primary); backdrop-filter: blur(12px); border: 1px solid var(--surface-border); box-shadow: 0 8px 22px rgba(0,0,0,0.14); font-size: 0.76rem; font-weight: 700; transition: all 0.18s ease; }
+    .back-restart-zone:hover .back-restart-pill { transform: translateY(-2px) scale(1.03); background: var(--accent); color: #fff; border-color: var(--accent); }
+    .sticker-wrap { position: absolute; transform-origin: center; pointer-events: none; }
+    .sticker-motion { width: 100%; height: 100%; display: block; }
+    .sticker-motion img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.14)); }
+    .nav-bar {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 20;
+      display: flex; align-items: center; gap: 10px;
+      background: var(--pill-bg); backdrop-filter: blur(14px);
+      border: 1px solid var(--surface-border); border-radius: 999px;
+      padding: 8px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.10);
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--text-primary); cursor: pointer;
+      width: 34px; height: 34px; border-radius: 50%; font-size: 1rem; font-weight: 600;
+      display: grid; place-items: center; transition: background 0.18s;
+    }
+    .nav-btn:hover { background: rgba(0,0,0,0.07); }
+    .page-ind { font-size: 0.85rem; font-weight: 600; min-width: 84px; text-align: center; }
+    .music-pill {
+      position: fixed; bottom: 18px; right: 18px; z-index: 20;
+      display: flex; align-items: center; gap: 10px;
+      background: var(--pill-bg); backdrop-filter: blur(14px);
+      border: 1px solid var(--surface-border); border-radius: 999px;
+      padding: 8px 14px 8px 8px; box-shadow: 0 10px 28px rgba(0,0,0,0.12);
+    }
+    .vinyl {
+      width: 38px; height: 38px; border-radius: 50%; cursor: pointer; border: none;
+      background: radial-gradient(circle at center, var(--accent) 0 28%, #242124 30% 62%, #3a343a 64% 66%, #1f1c1f 68% 100%);
+      display: grid; place-items: center; color: #fff; font-size: 13px; flex-shrink: 0;
+    }
+    .vinyl.spinning { animation: spinSlow 4s linear infinite; }
+    .music-meta { max-width: 150px; }
+    .music-title { font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .music-controls { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .loop-btn {
+      border: 1px solid var(--surface-border); border-radius: 999px; padding: 2px 8px;
+      font-size: 0.68rem; font-weight: 600; cursor: pointer; background: transparent; color: var(--text-muted);
+    }
+    .loop-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    @keyframes floatAnim { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-10px); } }
+    @keyframes wiggleAnim { 0%,100%{ transform: rotate(-6deg); } 50%{ transform: rotate(6deg); } }
+    @keyframes bounceAnim { 0%,100%{ transform: translateY(0) scale(1); } 45%{ transform: translateY(-12px) scale(1.04); } }
+    @keyframes pulseAnim { 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.12); } }
+    @keyframes swayAnim { 0%,100%{ transform: rotate(-4deg) translateX(-3px); } 50%{ transform: rotate(4deg) translateX(3px); } }
+    @keyframes spinSlow { from{ transform: rotate(0deg); } to{ transform: rotate(360deg); } }
+    .anim-float { animation: floatAnim var(--dur, 3.4s) ease-in-out infinite; }
+    .anim-wiggle { animation: wiggleAnim var(--dur, 2.2s) ease-in-out infinite; }
+    .anim-bounce { animation: bounceAnim var(--dur, 1.9s) ease-in-out infinite; }
+    .anim-pulse { animation: pulseAnim var(--dur, 2.1s) ease-in-out infinite; }
+    .anim-sway { animation: swayAnim var(--dur, 3.8s) ease-in-out infinite; }
+    .anim-spin { animation: spinSlow var(--dur, 9s) linear infinite; }
+    @media (max-width: 720px) {
+      .music-pill { top: 12px; bottom: auto; right: 12px; }
+      .music-meta { max-width: 110px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <div class="bg-overlay"></div>
+  <div id="bgStickers" class="bg-stickers"></div>
+
+  <main class="stage">
+    <header id="header" class="header" style="display:none">
+      <h1 id="titleEl"></h1>
+      <p id="subEl"></p>
+    </header>
+    <div id="bookWrap" class="book-wrap">
+      <div id="bookHost" class="book-host"></div>
+      <div id="pageStickerOverlay" class="page-stickers-overlay"></div>
+    </div>
+  </main>
+
+  <nav class="nav-bar">
+    <button id="prevBtn" class="nav-btn" aria-label="Previous">‹</button>
+    <span id="pageInd" class="page-ind">1 / 1</span>
+    <button id="nextBtn" class="nav-btn" aria-label="Next">›</button>
+  </nav>
+
+  <div id="musicPill" class="music-pill" style="display:none">
+    <button id="playBtn" class="vinyl" title="Play / Pause">▶</button>
+    <div class="music-meta">
+      <div id="musicTitle" class="music-title"></div>
+      <div class="music-controls">
+        <button id="loopBtn" class="loop-btn">Loop</button>
+      </div>
+    </div>
+    <audio id="bgmAudio"></audio>
+  </div>
+
+  <script src="./assets/page-flip.browser.js"></script>
+  <script>
+    const DATA = {"title":"Happy IrFun Day!","subtitle":"","showHeader":true,"hardCover":true,"flipSound":true,"bookScale":0.96,"bookShadow":0,"aspectRatio":0.8003952569169961,"accent":"#2B2D42","musicTitle":"ytmp3free.cc_hindia-ft-rara-sekar-membasuh-official-lyric-commentary-video-youtubemp3free.org","musicLoop":true,"musicVolume":0.6,"pagePaths":["./assets/pages/page-001.jpg","./assets/pages/page-002.jpg","./assets/pages/page-003.jpg","./assets/pages/page-004.jpg","./assets/pages/page-005.jpg","./assets/pages/page-006.jpg","./assets/pages/page-007.jpg","./assets/pages/page-008.jpg","./assets/pages/page-009.jpg","./assets/pages/page-010.jpg"],"musicPath":"./assets/music.mp3","stickers":[],"lang":"id"};
+    const speedDur = (anim, speed) => {
+      const base = { float: 3.4, wiggle: 2.2, bounce: 1.9, pulse: 2.1, sway: 3.8, spin: 9.0 }[anim] || 3;
+      const mult = speed === 'fast' ? 0.6 : speed === 'slow' ? 1.65 : 1;
+      return (base * mult).toFixed(2) + 's';
+    };
+
+    if (DATA.showHeader && (DATA.title || DATA.subtitle)) {
+      document.getElementById('header').style.display = 'block';
+      document.getElementById('titleEl').textContent = DATA.title || '';
+      document.getElementById('subEl').textContent = DATA.subtitle || '';
+    }
+
+    // Background stickers
+    const bgBox = document.getElementById('bgStickers');
+    DATA.stickers.filter(s => s.scope === 'background').forEach(s => {
+      const el = document.createElement('div');
+      el.className = 'sticker-wrap';
+      el.style.left = s.x + '%';
+      el.style.top = s.y + '%';
+      el.style.width = s.size + 'px';
+      el.style.height = s.size + 'px';
+      el.style.opacity = s.opacity ?? 1;
+      el.style.transform = 'translate(-50%, -50%) rotate(' + (s.rotation || 0) + 'deg)';
+      const motion = document.createElement('div');
+      motion.className = 'sticker-motion ' + (s.animation && s.animation !== 'static' ? 'anim-' + s.animation : '');
+      motion.style.setProperty('--dur', speedDur(s.animation, s.speed));
+      const img = document.createElement('img');
+      img.src = s.src;
+      motion.appendChild(img);
+      el.appendChild(motion);
+      bgBox.appendChild(el);
+    });
+
+    // Flipbook setup
+    const host = document.getElementById('bookHost');
+    const overlay = document.getElementById('pageStickerOverlay');
+    const total = DATA.pagePaths.length;
+    const isMobile = window.innerWidth < 768;
+    const ratio = Math.max(0.52, Math.min(1.4, DATA.aspectRatio || 0.75));
+    const availH = Math.max(260, Math.min(window.innerHeight - (DATA.showHeader ? 210 : 140), 660));
+    const availW = Math.max(260, window.innerWidth - (isMobile ? 32 : 84));
+    let pageH = availH;
+    let pageW = pageH * ratio;
+    const maxSingleW = isMobile ? availW : availW / 2;
+    if (pageW > maxSingleW) { pageW = maxSingleW; pageH = pageW / ratio; }
+    const sc = DATA.bookScale || 1;
+    pageW = Math.max(180, Math.round(pageW * sc));
+    pageH = Math.max(220, Math.round(pageH * sc));
+
+    const bookWrap = document.getElementById('bookWrap');
+    DATA.pagePaths.forEach((p) => {
+      const div = document.createElement('div');
+      div.className = 'page-sheet';
+      div.dataset.density = 'soft';
+      const img = document.createElement('img');
+      img.className = 'page-img';
+      img.src = p;
+      div.appendChild(img);
+      host.appendChild(div);
+    });
+
+    let flip = null;
+    let currentIdx = 0;
+    let restartEl = null;
+
+    function enforceSoftPages() {
+      if (!flip) return;
+      try {
+        const col = flip.getPageCollection();
+        for (let i = 0; i < col.getPageCount(); i++) {
+          col.getPage(i).setDensity('soft');
+        }
+      } catch {}
+    }
+
+    function returnToFirst() {
+      if (!flip || total <= 1) return;
+      try { flip.flip(0); } catch { flip.turnToPage(0); }
+    }
+
+    function syncCoverShift() {
+      if (isMobile || !DATA.hardCover || total <= 1) {
+        bookWrap.style.transform = 'translateX(0%)';
+        return;
+      }
+      if (currentIdx === 0) bookWrap.style.transform = 'translateX(-25%)';
+      else if (currentIdx >= total - 1 && total % 2 === 0) bookWrap.style.transform = 'translateX(25%)';
+      else bookWrap.style.transform = 'translateX(0%)';
+    }
+
+    function removeRestartZone() {
+      if (restartEl) { restartEl.remove(); restartEl = null; }
+    }
+
+    function renderPageStickers() {
+      overlay.innerHTML = '';
+      removeRestartZone();
+      if (!flip) return;
+      const rect = flip.getBoundsRect();
+      const orient = flip.getOrientation();
+      const slots = [];
+      if (orient === 'portrait') {
+        slots.push({ pageNumber: currentIdx + 1, left: rect.left, top: rect.top, width: rect.pageWidth, height: rect.height });
+      } else {
+        if (DATA.hardCover && currentIdx === 0) {
+          slots.push({ pageNumber: 1, left: rect.left + rect.pageWidth, top: rect.top, width: rect.pageWidth, height: rect.height });
+        } else if (DATA.hardCover && currentIdx === total - 1 && total % 2 === 0) {
+          slots.push({ pageNumber: total, left: rect.left, top: rect.top, width: rect.pageWidth, height: rect.height });
+        } else {
+          slots.push({ pageNumber: currentIdx + 1, left: rect.left, top: rect.top, width: rect.pageWidth, height: rect.height });
+          if (currentIdx + 1 < total) {
+            slots.push({ pageNumber: currentIdx + 2, left: rect.left + rect.pageWidth, top: rect.top, width: rect.pageWidth, height: rect.height });
+          }
+        }
+      }
+      // Clickable Back Cover overlay to return to Page 1
+      if (total > 1 && currentIdx >= total - 1 && slots.length === 1) {
+        const s0 = slots[0];
+        restartEl = document.createElement('div');
+        restartEl.className = 'back-restart-zone';
+        restartEl.style.left = s0.left + 'px';
+        restartEl.style.top = s0.top + 'px';
+        restartEl.style.width = s0.width + 'px';
+        restartEl.style.height = s0.height + 'px';
+        const pill = document.createElement('span');
+        pill.className = 'back-restart-pill';
+        pill.textContent = DATA.lang === 'en' ? '↺ Back to Page 1' : '↺ Kembali ke Halaman 1';
+        restartEl.appendChild(pill);
+        const stop = (ev) => ev.stopPropagation();
+        restartEl.addEventListener('pointerdown', stop);
+        restartEl.addEventListener('mousedown', stop);
+        restartEl.addEventListener('touchstart', stop);
+        restartEl.addEventListener('click', (ev) => { ev.stopPropagation(); returnToFirst(); });
+        bookWrap.appendChild(restartEl);
+      }
+
+      slots.forEach(slot => {
+        const slotDiv = document.createElement('div');
+        slotDiv.style.position = 'absolute';
+        slotDiv.style.left = slot.left + 'px';
+        slotDiv.style.top = slot.top + 'px';
+        slotDiv.style.width = slot.width + 'px';
+        slotDiv.style.height = slot.height + 'px';
+        DATA.stickers.filter(s => s.scope === 'page' && s.pageNumber === slot.pageNumber).forEach(s => {
+          const el = document.createElement('div');
+          el.className = 'sticker-wrap';
+          el.style.left = s.x + '%';
+          el.style.top = s.y + '%';
+          el.style.width = s.size + 'px';
+          el.style.height = s.size + 'px';
+          el.style.opacity = s.opacity ?? 1;
+          el.style.transform = 'translate(-50%, -50%) rotate(' + (s.rotation || 0) + 'deg)';
+          const motion = document.createElement('div');
+          motion.className = 'sticker-motion ' + (s.animation && s.animation !== 'static' ? 'anim-' + s.animation : '');
+          motion.style.setProperty('--dur', speedDur(s.animation, s.speed));
+          const img = document.createElement('img');
+          img.src = s.src;
+          motion.appendChild(img);
+          el.appendChild(motion);
+          slotDiv.appendChild(el);
+        });
+        overlay.appendChild(slotDiv);
+      });
+    }
+
+    function updateInd() {
+      const atEnd = total > 1 && currentIdx >= total - 1;
+      document.getElementById('pageInd').textContent = (currentIdx + 1) + ' / ' + total;
+      document.getElementById('nextBtn').textContent = atEnd ? '↺' : '›';
+      syncCoverShift();
+    }
+
+    if (window.St && window.St.PageFlip) {
+      flip = new window.St.PageFlip(host, {
+        width: pageW,
+        height: pageH,
+        size: 'fixed',
+        showCover: !!DATA.hardCover,
+        usePortrait: isMobile,
+        maxShadowOpacity: 0.48,
+        flippingTime: 720,
+        mobileScrollSupport: false
+      });
+      flip.loadFromHTML(host.querySelectorAll('.page-sheet'));
+      enforceSoftPages();
+      flip.on('init', () => { enforceSoftPages(); updateInd(); renderPageStickers(); });
+      flip.on('flip', (e) => { currentIdx = e.data; updateInd(); renderPageStickers(); });
+      flip.on('changeState', (e) => {
+        if (e.data === 'read') { overlay.classList.remove('flipping'); renderPageStickers(); }
+        else { overlay.classList.add('flipping'); removeRestartZone(); }
+      });
+      setTimeout(() => { enforceSoftPages(); renderPageStickers(); }, 150);
+    }
+
+    document.getElementById('prevBtn').onclick = () => flip && flip.flipPrev();
+    document.getElementById('nextBtn').onclick = () => {
+      if (!flip) return;
+      if (total > 1 && currentIdx >= total - 1) returnToFirst();
+      else flip.flipNext();
+    };
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' && flip) {
+        if (total > 1 && currentIdx >= total - 1) returnToFirst();
+        else flip.flipNext();
+      }
+      if (e.key === 'ArrowLeft') flip && flip.flipPrev();
+    });
+    updateInd();
+
+    // Music player
+    if (DATA.musicPath) {
+      const pill = document.getElementById('musicPill');
+      const audio = document.getElementById('bgmAudio');
+      const playBtn = document.getElementById('playBtn');
+      const loopBtn = document.getElementById('loopBtn');
+      pill.style.display = 'flex';
+      audio.src = DATA.musicPath;
+      audio.loop = !!DATA.musicLoop;
+      audio.volume = DATA.musicVolume ?? 0.65;
+      document.getElementById('musicTitle').textContent = DATA.musicTitle || 'Background Music';
+      const syncLoop = () => {
+        loopBtn.classList.toggle('active', audio.loop);
+        loopBtn.textContent = audio.loop ? 'Loop ON' : 'Loop OFF';
+      };
+      syncLoop();
+      playBtn.onclick = () => {
+        if (audio.paused) { audio.play(); } else { audio.pause(); }
+      };
+      audio.onplay = () => { playBtn.textContent = '❚❚'; playBtn.classList.add('spinning'); };
+      audio.onpause = () => { playBtn.textContent = '▶'; playBtn.classList.remove('spinning'); };
+      loopBtn.onclick = () => { audio.loop = !audio.loop; syncLoop(); };
+    }
+  </script>
+</body>
+</html>
